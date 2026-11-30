@@ -122,7 +122,8 @@ $variants: dark, info, success, error, warning;
 
   @each $size in $sizes {
     &.ids-snackbar-group-#{$size} {
-      gap: var(--ids-comp-snackbar-group-container-size-gap-comfortable);
+      gap: var(--ids-comp-snackbar-group-container-size-gap-#{$size});
+      padding: var(--ids-comp-snackbar-group-container-size-padding-y-#{$size}) var(--ids-comp-snackbar-group-container-size-padding-x-#{$size});
 
       & > .ids-snackbar {
         & > .ids-snackbar__content-wrapper {
