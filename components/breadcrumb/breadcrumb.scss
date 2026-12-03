@@ -40,7 +40,7 @@ $states: default, hover, active, focus, disabled;
     text-overflow: ellipsis;
 
     &:link, &:visited {
-      text-decoration: none;
+      text-decoration: underline;
     }
     &:focus,
     &:focus-visible {
