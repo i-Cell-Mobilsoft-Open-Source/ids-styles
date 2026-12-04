@@ -146,6 +146,16 @@ $variants: surface, light;
           }
         }
 
+        // let the focus outline of the rendered clear button overflow the infix
+        &:has(> .ids-clear-value) {
+          overflow: visible;
+
+          & > input,
+          & > textarea {
+            min-width: 0;
+          }
+        }
+
         textarea {
           resize: vertical;
         }
@@ -233,6 +243,22 @@ $variants: surface, light;
             font-weight: var(--ids-comp-forms-form-field-standard-field-wrapper-suffix-typography-font-weight-#{$size});
             letter-spacing: var(--ids-comp-forms-form-field-standard-field-wrapper-suffix-typography-letter-spacing-#{$size});
             line-height: var(--ids-comp-forms-form-field-standard-field-wrapper-suffix-typography-line-height-#{$size});
+          }
+
+          & > .ids-form-field__infix:has(> .ids-clear-value) {
+            gap: var(--ids-comp-forms-input-size-icons-gap-#{$size});
+
+            & > .ids-clear-value > .ids-icon-button {
+              height: var(--ids-comp-forms-input-icon-button-width-#{$size});
+              width: var(--ids-comp-forms-input-icon-button-width-#{$size});
+
+              .ids-icon {
+                font-family: var(--ids-comp-forms-input-icon-button-typography-font-family-#{$size});
+                font-size: var(--ids-comp-forms-input-icon-button-typography-font-size-#{$size});
+                font-weight: var(--ids-comp-forms-input-icon-button-typography-font-weight-#{$size});
+                line-height: var(--ids-comp-forms-input-icon-button-typography-line-height-#{$size});
+              }
+            }
           }
 
           & > .ids-form-field__trailing-icon > .ids-icon {

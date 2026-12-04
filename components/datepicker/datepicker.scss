@@ -219,30 +219,3 @@ $variants: surface;
     grid-template-columns: repeat(7, 1fr);
   }
 }
-
-.ids-datepicker__indicators {
-  display: flex;
-  align-items: center;
-
-  & > .ids-clear-value {
-    display: contents;
-  }
-}
-
-@each $size in $sizes {
-  .ids-form-field-#{$size} .ids-datepicker__indicators {
-    gap: var(--ids-comp-forms-input-size-icons-gap-#{$size});
-
-    & > .ids-clear-value > .ids-icon-button {
-      height: var(--ids-comp-forms-input-icon-button-width-#{$size});
-      width: var(--ids-comp-forms-input-icon-button-width-#{$size});
-
-      .ids-icon {
-        font-family: var(--ids-comp-forms-input-icon-button-typography-font-family-#{$size});
-        font-size: var(--ids-comp-forms-input-icon-button-typography-font-size-#{$size});
-        font-weight: var(--ids-comp-forms-input-icon-button-typography-font-weight-#{$size});
-        line-height: var(--ids-comp-forms-input-icon-button-typography-line-height-#{$size});
-      }
-    }
-  }
-}
