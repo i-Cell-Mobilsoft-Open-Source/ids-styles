@@ -70,8 +70,6 @@ $sizes: compact, comfortable, spacious, dense;
 @mixin navItem($type, $size, $hasLabel: true) {
   border-radius: var(--ids-comp-sidenav-navitem-#{$type}-size-border-radius-#{$size});
   border-width: var(--ids-comp-sidenav-navitem-#{$type}-size-border-width-#{$size});
-  gap: var(--ids-comp-sidenav-navitem-#{$type}-size-gap-#{$size});
-  height: var(--ids-comp-sidenav-navitem-#{$type}-size-height-#{$size});
   padding: var(--ids-comp-sidenav-navitem-#{$type}-size-padding-y-#{$size}) 
             var(--ids-comp-sidenav-navitem-#{$type}-size-padding-x-#{$size});
 
@@ -90,6 +88,8 @@ $sizes: compact, comfortable, spacious, dense;
   }
 
   @if ($hasLabel) {
+    gap: var(--ids-comp-sidenav-navitem-#{$type}-size-gap-#{$size});
+    height: var(--ids-comp-sidenav-navitem-#{$type}-size-height-#{$size});
     .ids-side-nav-item-label {
       font-family: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-font-family-#{$size});
       font-size: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-font-size-#{$size});
