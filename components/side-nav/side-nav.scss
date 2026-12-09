@@ -4,8 +4,10 @@ $appearances: standard;
 $variants: surface, light;
 $sizes: compact, comfortable, spacious, dense;
 
-@mixin appearanceAndVariant($type, $appearance, $variant, $state) {
-  color: var(--ids-comp-sidenav-navitem-#{$type}-#{$appearance}-color-fg-label-#{$variant}-#{$state});
+@mixin appearanceAndVariant($type, $appearance, $variant, $state, $hasLabel: true) {
+  @if ($hasLabel) {
+    color: var(--ids-comp-sidenav-navitem-#{$type}-#{$appearance}-color-fg-label-#{$variant}-#{$state});
+  }
   background: var(--ids-comp-sidenav-navitem-#{$type}-#{$appearance}-color-bg-#{$variant}-#{$state});
   border-color: var(--ids-comp-sidenav-navitem-#{$type}-#{$appearance}-color-border-#{$variant}-#{$state});
 
@@ -22,11 +24,52 @@ $sizes: compact, comfortable, spacious, dense;
   }
 }
 
-@mixin navItem($type, $size) {
+@mixin itemStates($type, $appearance, $variant, $hasLabel: true) {
+  @include appearanceAndVariant($type, $appearance, $variant, default, $hasLabel);
+
+  &:hover {
+    @include appearanceAndVariant($type, $appearance, $variant, hovered, $hasLabel);
+  }
+
+  &:focus,
+  &:focus-visible {
+    @include appearanceAndVariant($type, $appearance, $variant, focused, $hasLabel);
+  }
+
+  &:active {
+    @include appearanceAndVariant($type, $appearance, $variant, pressed, $hasLabel);
+  }
+
+  &:is([disabled]) {
+    @include appearanceAndVariant($type, $appearance, $variant, disabled, $hasLabel);
+  }
+
+  &:is([is-active]) {
+    @include appearanceAndVariant($type, $appearance, $variant, active, $hasLabel);
+  }
+
+  .ids-side-nav-item-active-indicator {
+    background-color: var(--ids-comp-sidenav-navitem-#{$type}-active-indicator-color-bg-#{$variant}-default);
+  }
+}
+
+@mixin activeIndicator($type, $size) {
+  .ids-side-nav-item-active-indicator {
+    $border-width: var(--ids-comp-sidenav-navitem-#{$type}-size-border-width-#{$size});
+
+    position: absolute;
+    top: calc(#{$border-width} * -1);
+    bottom: calc(#{$border-width} * -1);
+    left: calc(#{$border-width} * -1);
+    width: var(--ids-comp-sidenav-navitem-#{$type}-active-indicator-size-width-#{$size});
+    border-radius: var(--ids-comp-sidenav-navitem-#{$type}-active-indicator-size-border-radius-#{$size});
+    pointer-events: none;
+  }
+}
+
+@mixin navItem($type, $size, $hasLabel: true) {
   border-radius: var(--ids-comp-sidenav-navitem-#{$type}-size-border-radius-#{$size});
   border-width: var(--ids-comp-sidenav-navitem-#{$type}-size-border-width-#{$size});
-  gap: var(--ids-comp-sidenav-navitem-#{$type}-size-gap-#{$size});
-  height: var(--ids-comp-sidenav-navitem-#{$type}-size-height-#{$size});
   padding: var(--ids-comp-sidenav-navitem-#{$type}-size-padding-y-#{$size}) 
             var(--ids-comp-sidenav-navitem-#{$type}-size-padding-x-#{$size});
 
@@ -44,21 +87,19 @@ $sizes: compact, comfortable, spacious, dense;
     flex-shrink: 0;
   }
 
-  .ids-side-nav-item-label {
-    font-family: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-font-family-#{$size});
-    font-size: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-font-size-#{$size});
-    font-weight: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-font-weight-#{$size});
-    letter-spacing: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-letter-spacing-#{$size});
-    line-height: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-line-height-#{$size});
+  @if ($hasLabel) {
+    gap: var(--ids-comp-sidenav-navitem-#{$type}-size-gap-#{$size});
+    height: var(--ids-comp-sidenav-navitem-#{$type}-size-height-#{$size});
+    .ids-side-nav-item-label {
+      font-family: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-font-family-#{$size});
+      font-size: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-font-size-#{$size});
+      font-weight: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-font-weight-#{$size});
+      letter-spacing: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-letter-spacing-#{$size});
+      line-height: var(--ids-comp-sidenav-navitem-#{$type}-label-typography-line-height-#{$size});
+    }
   }
-}
 
-@mixin navItemBefore($type, $size) {
-  height: var(--ids-comp-sidenav-navitem-#{$type}-active-indicator-size-height-#{$size});
-  width: var(--ids-comp-sidenav-navitem-#{$type}-active-indicator-size-width-#{$size});
-  border-radius: var(--ids-comp-sidenav-navitem-#{$type}-active-indicator-size-border-radius-#{$size});
-  left: calc(var(--ids-comp-sidenav-navitem-#{$type}-size-padding-x-#{$size}) * -1);
-  margin-right: calc(var(--ids-comp-sidenav-navitem-#{$type}-size-gap-#{$size}) * -1);
+  @include activeIndicator($type, $size);
 }
 
 @keyframes expand-submenu {
@@ -106,59 +147,55 @@ $sizes: compact, comfortable, spacious, dense;
   }
 
   .ids-side-nav-item {
-    &.ids-side-nav-item-expandable {
+    display: flex;
+    flex-direction: column;
+
+    .ids-side-nav-item-expandable-submenu {
       display: flex;
       flex-direction: column;
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: all 300ms ease-out;
+      animation: collapse-submenu 0.3s forwards;
 
-      .ids-side-nav-item-expandable-submenu {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        max-height: 0;
-        opacity: 0;
-        transition: all 300ms ease-out;
-        animation: collapse-submenu 0.3s forwards;
-
-        &.expanded {
-          opacity: 1;
-          transition: all 300ms ease-in;
-          animation: expand-submenu 0.3s forwards;
-        }
-      }
-
-      .ids-side-nav-item-expandable-summary > button[idsIconButton] {
-        margin-left: auto;
+      &.expanded {
+        opacity: 1;
+        transition: all 300ms ease-in;
+        animation: expand-submenu 0.3s forwards;
       }
     }
 
+    .ids-side-nav-item-expandable-summary > button[idsIconButton] {
+      margin-left: auto;
+    }
+
     .ids-side-nav-item-single,
+    .ids-side-nav-item-expandable-collapsed,
     .ids-side-nav-item-expandable-summary {
+      position: relative;
       display: inline-flex;
       align-items: center;
       width: 100%;
       outline-offset: 2px;
       border-style: solid;
 
-      a:link, a:visited {
+      &:link,
+      &:visited {
         text-decoration: none;
       }
-      a:active {
-        outline-style: none;
-      }
-  
-      &:not([disabled]) {
-        cursor: pointer;
-      }
-      
-      &:is([disabled]) {
-        cursor: not-allowed;
+
+      &:active {
         outline-style: none;
       }
 
-      &:is([is-active-indicator]):before {
-        content: "";
-        position: relative;
-        top: 0;
+      &:not([disabled]) {
+        cursor: pointer;
+      }
+
+      &:is([disabled]) {
+        cursor: not-allowed;
+        outline-style: none;
       }
 
       &:focus,
@@ -184,15 +221,14 @@ $sizes: compact, comfortable, spacious, dense;
   @each $size in $sizes {
     &.ids-side-nav-#{$size} {
       gap: var(--ids-comp-sidenav-size-gap-#{$size});
-      padding: var(--ids-comp-sidenav-size-padding-y-#{$size}) 
+      padding: var(--ids-comp-sidenav-size-padding-y-#{$size})
                var(--ids-comp-sidenav-size-padding-x-#{$size});
-
 
       .ids-side-nav-section {
         gap: var(--ids-comp-sidenav-section-size-gap-#{$size});
         border-radius: var(--ids-comp-sidenav-section-size-border-radius-#{$size});
         border-width: var(--ids-comp-sidenav-section-size-border-width-#{$size});
-        padding: var(--ids-comp-sidenav-section-size-padding-y-#{$size}) 
+        padding: var(--ids-comp-sidenav-section-size-padding-y-#{$size})
                  var(--ids-comp-sidenav-section-size-padding-x-#{$size});
 
         &:has(.ids-side-nav-item > * > .ids-side-nav-item-label) {
@@ -202,7 +238,7 @@ $sizes: compact, comfortable, spacious, dense;
 
       .ids-side-nav-title {
         gap: var(--ids-comp-sidenav-section-title-size-gap-#{$size});
-        padding: var(--ids-comp-sidenav-section-title-size-padding-y-#{$size}) 
+        padding: var(--ids-comp-sidenav-section-title-size-padding-y-#{$size})
                  var(--ids-comp-sidenav-section-title-size-padding-x-#{$size});
 
         &-label {
@@ -217,18 +253,10 @@ $sizes: compact, comfortable, spacious, dense;
       .ids-side-nav-item {
         .ids-side-nav-item-single {
           @include navItem('single', $size);
-
-          &:is([is-active-indicator]):before {
-            @include navItemBefore('single', $size);
-          }
         }
 
         .ids-side-nav-item-expandable-summary {
           @include navItem('expandable-summary', $size);
-
-          &:is([is-active-indicator]):before {
-            @include navItemBefore('expandable-summary', $size);
-          }
         }
 
         .ids-side-nav-item-expandable-submenu.expanded {
@@ -259,15 +287,15 @@ $sizes: compact, comfortable, spacious, dense;
           &:has(.ids-side-nav-item-expandable-submenu.expanded) {
             gap: var(--ids-comp-sidenav-navitem-expandable-size-gap-#{$size});
           }
-          padding: var(--ids-comp-sidenav-navitem-expandable-size-padding-y-#{$size}) 
+          padding: var(--ids-comp-sidenav-navitem-expandable-size-padding-y-#{$size})
                    var(--ids-comp-sidenav-navitem-expandable-size-padding-x-#{$size});
 
           &:has(.ids-side-nav-item-expandable-summary > .ids-icon[icon-leading]) {
             .ids-side-nav-item-expandable-submenu {
               // extra indentation compensating leading icon width of parent (expandable-summary)
-              padding-left: 
+              padding-left:
                 calc(
-                  var(--ids-comp-sidenav-navitem-expandable-submenu-padding-left-#{$size}) + 
+                  var(--ids-comp-sidenav-navitem-expandable-submenu-padding-left-#{$size}) +
                   var(--ids-comp-sidenav-navitem-expandable-submenu-indent-width-#{$size})
                 );
             }
@@ -281,6 +309,38 @@ $sizes: compact, comfortable, spacious, dense;
 
       .ids-side-nav-item + .ids-side-nav-item {
         margin-top: var(--ids-comp-sidenav-section-list-size-gap-#{$size});
+      }
+
+      &.ids-side-nav-collapsed {
+        .ids-side-nav-section {
+          gap: var(--ids-comp-sidenav-section-collapsed-size-gap-#{$size});
+          border-radius: var(--ids-comp-sidenav-section-collapsed-size-border-radius-#{$size});
+          border-width: var(--ids-comp-sidenav-section-collapsed-size-border-width-#{$size});
+          padding: var(--ids-comp-sidenav-section-collapsed-size-padding-y-#{$size})
+                   var(--ids-comp-sidenav-section-collapsed-size-padding-x-#{$size});
+        }
+
+        .ids-side-nav-item {
+          .ids-side-nav-item-single {
+            @include navItem('single-collapsed', $size, false);
+          }
+
+          .ids-side-nav-item-expandable-collapsed {
+            @include navItem('expandable-collapsed', $size, false);
+          }
+        }
+
+        .ids-side-nav-title {
+          display: none;
+        }
+
+        .ids-side-nav-title + .ids-side-nav-item {
+          margin-top: 0;
+        }
+
+        .ids-side-nav-item + .ids-side-nav-item {
+          margin-top: var(--ids-comp-sidenav-section-collapsed-list-size-gap-#{$size});
+        }
       }
     }
   }
@@ -301,64 +361,61 @@ $sizes: compact, comfortable, spacious, dense;
 
           .ids-side-nav-item {
             .ids-side-nav-item-single {
-              @include appearanceAndVariant('single', $appearance, $variant, default);
-
-              &:hover {
-                @include appearanceAndVariant('single', $appearance, $variant, hovered);
-              }
-        
-              &:focus,
-              &:focus-visible {
-                @include appearanceAndVariant('single', $appearance, $variant, focused);
-              }
-        
-              &:active {
-                @include appearanceAndVariant('single', $appearance, $variant, pressed);
-              }
-        
-              &:is([disabled]) {
-                @include appearanceAndVariant('single', $appearance, $variant, disabled);
-              }
-
-              &:is([is-active]) {
-                @include appearanceAndVariant('single', $appearance, $variant, active);
-              }
-
-              &:is([is-active-indicator]):before {
-                background-color: var(--ids-comp-sidenav-navitem-single-active-indicator-color-bg-#{$variant}-default);
-              }
+              @include itemStates('single', $appearance, $variant);
             }
 
             .ids-side-nav-item-expandable-summary {
-              @include appearanceAndVariant('expandable-summary', $appearance, $variant, default);
+              @include itemStates('expandable-summary', $appearance, $variant);
+            }
+          }
 
-              &:hover {
-                @include appearanceAndVariant('expandable-summary', $appearance, $variant, hovered);
-              }    
+          &.ids-side-nav-collapsed {
+            .ids-side-nav-section {
+              background-color: var(--ids-comp-sidenav-section-collapsed-color-bg-surface-default);
+              border-color: var(--ids-comp-sidenav-section-collapsed-color-border-surface-default);
+            }
 
-              &:focus,
-              &:focus-visible {
-                @include appearanceAndVariant('expandable-summary', $appearance, $variant, focused);
-              }
-        
-              &:active {
-                @include appearanceAndVariant('expandable-summary', $appearance, $variant, pressed);
-              }
-        
-              &:is([disabled]) {
-                @include appearanceAndVariant('expandable-summary', $appearance, $variant, disabled);
+            .ids-side-nav-item {
+              .ids-side-nav-item-single {
+                @include itemStates('single-collapsed', $appearance, $variant, false);
               }
 
-              &:is([is-active]) {
-                @include appearanceAndVariant('expandable-summary', $appearance, $variant, active);
-              }
-
-              &:is([is-active-indicator]):before {
-                background-color: var(--ids-comp-sidenav-navitem-expandable-summary-active-indicator-color-bg-#{$variant}-default);
+              .ids-side-nav-item-expandable-collapsed {
+                @include itemStates('expandable-collapsed', $appearance, $variant, false);
               }
             }
           }
         }
+      }
+    }
+  }
+}
+
+.ids-side-nav.ids-side-nav-overlay {
+  background-color: transparent;
+  padding: 0;
+
+  .ids-side-nav-section {
+    background-color: transparent;
+    border-width: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ids-side-nav-overlay-items {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @each $size in $sizes {
+    &.ids-side-nav-#{$size} {
+      max-width: var(--ids-comp-sidenav-overlay-menu-size-max-width-#{$size});
+
+      .ids-side-nav-section {
+        gap: var(--ids-comp-sidenav-overlay-menu-size-gap-#{$size});
       }
     }
   }
