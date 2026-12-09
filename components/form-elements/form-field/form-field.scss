@@ -250,6 +250,8 @@ $variants: surface, light;
             0px
             var(--ids-comp-forms-form-field-standard-field-wrapper-action-size-padding-left-#{$size});
           border-left-width: var(--ids-comp-forms-form-field-standard-field-wrapper-action-size-border-left-#{$size});
+          border-top-right-radius: var(--ids-comp-forms-form-field-standard-field-wrapper-size-border-radius-#{$size});
+          border-bottom-right-radius: var(--ids-comp-forms-form-field-standard-field-wrapper-size-border-radius-#{$size});
         }
 
         &:has(.ids-form-field-control:focus) {
