@@ -46,8 +46,8 @@ $variants: dark, info, success, error, warning;
       position: relative;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      align-content: flex-start;
+      align-items: center;
+      align-content: center;
       flex-wrap: wrap;
       border-top-style: solid;
       border-right-style: solid;
@@ -87,12 +87,6 @@ $variants: dark, info, success, error, warning;
           align-items: center;
         }
       }
-
-      & > .ids-icon-button {
-        position: absolute;
-        top: 16px;
-        right: 16px;
-      }
     }
 
     @each $variant in $variants {
@@ -122,9 +116,15 @@ $variants: dark, info, success, error, warning;
 
   @each $size in $sizes {
     &.ids-snackbar-group-#{$size} {
-      gap: var(--ids-comp-snackbar-group-container-size-gap-comfortable);
+      gap: var(--ids-comp-snackbar-group-container-size-gap-#{$size});
+      padding: var(--ids-comp-snackbar-group-container-size-padding-y-#{$size}) var(--ids-comp-snackbar-group-container-size-padding-x-#{$size});
+    }
+  }
 
-      & > .ids-snackbar {
+  // Sizing is applied per snackbar, so each snackbar in the group can have its own size.
+  .ids-snackbar {
+    @each $size in $sizes {
+      &.ids-snackbar-#{$size} {
         & > .ids-snackbar__content-wrapper {
           gap: var(--ids-comp-snackbar-container-size-gap-#{$size});
           padding: var(--ids-comp-snackbar-container-size-padding-y-#{$size}) var(--ids-comp-snackbar-container-size-padding-x-#{$size});
@@ -133,6 +133,12 @@ $variants: dark, info, success, error, warning;
           border-right-width: var(--ids-comp-snackbar-container-size-border-right-width-#{$size});
           border-bottom-width: var(--ids-comp-snackbar-container-size-border-bottom-width-#{$size});
           border-left-width: var(--ids-comp-snackbar-container-size-border-left-width-#{$size});
+
+          & > .ids-icon-button {
+            position: absolute;
+            top: var(--ids-comp-snackbar-container-size-padding-y-#{$size});
+            right: var(--ids-comp-snackbar-container-size-padding-x-#{$size});
+          }
 
           & > .ids-snackbar__leading-element {
             padding-left: var(--ids-comp-snackbar-icon-size-padding-left-#{$size});
@@ -166,17 +172,26 @@ $variants: dark, info, success, error, warning;
               gap: var(--ids-comp-snackbar-actions-size-gap-#{$size});
             }
           }
-
-          & > .ids-icon-button > .ids-icon {
-            width: var(--ids-comp-snackbar-icon-button-size-icon-button-#{$size});
-            height: var(--ids-comp-snackbar-icon-button-size-icon-button-#{$size});
-          }
         }
 
+        // The close icon button inherits the snackbar size.
         &.ids-snackbar-width-close-x-button {
           & > .ids-snackbar__content-wrapper {
+            min-height: calc(var(--ids-comp-icon-button-size-height-#{$size}) + 2 * var(--ids-comp-snackbar-container-size-padding-y-#{$size}));
+
+            & > .ids-icon-button > .ids-icon {
+              flex-shrink: 0;
+              width: var(--ids-comp-snackbar-icon-button-size-icon-button-#{$size});
+              height: var(--ids-comp-snackbar-icon-button-size-icon-button-#{$size});
+              font-size: var(--ids-comp-snackbar-icon-button-size-icon-button-#{$size});
+              line-height: var(--ids-comp-snackbar-icon-button-size-icon-button-#{$size});
+            }
+
             & > .ids-snackbar__message-action-container {
-              padding-right: var(--ids-comp-snackbar-message-action-size-padding-right-#{$size});
+              padding-right: max(
+                var(--ids-comp-snackbar-message-action-size-padding-right-#{$size}),
+                calc(var(--ids-comp-icon-button-size-width-#{$size}) + var(--ids-comp-snackbar-actions-size-gap-#{$size}))
+              );
             }
           }
         }
