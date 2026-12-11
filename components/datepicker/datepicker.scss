@@ -47,6 +47,12 @@ $variants: surface;
     justify-content: space-between;
   }
 
+  .ids-calendar-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
   .ids-calendar-cell {
     display: flex;
     flex-direction: row;
@@ -201,6 +207,11 @@ $variants: surface;
     grid-template-columns: repeat(4, 1fr);
     align-items: center;
     justify-items: center;
+
+    & > .ids-calendar-row {
+      align-items: center;
+      justify-items: center;
+    }
   }
 }
 
@@ -210,6 +221,11 @@ $variants: surface;
     grid-template-columns: repeat(4, 1fr);
     align-items: center;
     justify-items: center;
+
+    & > .ids-calendar-row {
+      align-items: center;
+      justify-items: center;
+    }
   }
 }
 
