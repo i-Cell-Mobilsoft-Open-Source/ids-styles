@@ -160,6 +160,15 @@ $variants: surface, light;
           }
         }
 
+        &:has(> textarea):has(> .ids-clear-value) {
+          position: relative;
+
+          & > .ids-clear-value > .ids-icon-button {
+            position: absolute;
+            right: var(--ids-textarea-scrollbar-width, 0px);
+          }
+        }
+
         textarea {
           resize: vertical;
         }
@@ -262,6 +271,25 @@ $variants: surface, light;
                 font-weight: var(--ids-comp-forms-input-icon-button-typography-font-weight-#{$size});
                 line-height: var(--ids-comp-forms-input-icon-button-typography-line-height-#{$size});
               }
+            }
+          }
+
+          & > .ids-form-field__infix:has(> textarea):has(> .ids-clear-value) {
+            & > textarea {
+              padding-inline-end: calc(
+                var(--ids-comp-forms-input-icon-button-width-#{$size}) + 
+                var(--ids-comp-forms-textarea-size-gap-#{$size})
+              );
+            }
+
+            & > .ids-clear-value > .ids-icon-button {
+              top: calc(
+                var(--ids-comp-forms-form-field-standard-field-wrapper-infix-size-padding-y-#{$size}) +
+                (
+                  var(--ids-comp-forms-form-field-standard-field-wrapper-infix-typography-filled-line-height-#{$size}) -
+                  var(--ids-comp-forms-input-icon-button-width-#{$size})
+                ) / 2
+              );
             }
           }
 
